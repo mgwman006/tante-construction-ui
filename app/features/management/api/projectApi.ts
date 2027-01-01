@@ -131,6 +131,18 @@ export const projectApi = {
     );
 
     return handleResponse(res.data);
+  },
+
+  getProjectsByOrganization: async (organizationId: number, token: string) => {
+    if (!apiUrl) {
+      throw new Error("VITE_PROJECT_MANAGER_API_URL is not configured.");
+    }
+
+    const res = await apiClient.get<ApiResponse<ProjectDetailsDTO[]>>(
+      `/projects/organizations/${organizationId}`,
+      { headers: { Authorization: `Bearer ${token}` } }
+    );
+    return handleResponse(res.data);
   }
 };
 

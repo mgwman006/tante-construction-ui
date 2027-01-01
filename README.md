@@ -32,7 +32,10 @@ Start the development server with HMR:
 npm run dev
 ```
 
-Your application will be available at `http://localhost:4175`.
+Your application will be available at `http://localhost:4181`.
+
+Set `VITE_USER_MANAGER_APP_URL` to the user manager UI's base URL to enable the
+organization creation link. The local value is `http://localhost:4177`.
 
 ## Building for Production
 

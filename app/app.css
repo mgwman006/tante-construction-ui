@@ -11,6 +11,8 @@ body { margin: 0; background: #f5f7f8; font-family: -apple-system, BlinkMacSyste
 .management-shell { display: flex; min-height: calc(100vh - 68px); }
 .management-sidebar { width: 218px; flex-shrink: 0; background: #fff; border-right: 1px solid #e8edef; padding: 36px 16px; display: flex; flex-direction: column; }
 .sidebar-label { padding: 0 12px 14px; color: #9aa8ad; font-size: 10px; font-weight: 700; letter-spacing: 1.2px; }
+.sidebar-organization { padding: 0 12px; color: #263a3f; font-size: 14px; font-weight: 700; overflow-wrap: anywhere; }
+.management-sidebar button.ant-btn-link { align-self: flex-start; padding: 0 12px; margin: 4px 0 16px; height: auto; font-size: 12px; color: #0f766e; }
 .management-sidebar a { padding: 11px 12px; color: #62727a; font-size: 14px; font-weight: 600; border-radius: 8px; text-decoration: none; }
 .management-sidebar a:hover, .management-sidebar a.active { color: #0f766e; background: #e6f5f1; }
 .sidebar-note { margin: auto 8px 0; padding-top: 40px; color: #849397; font-size: 10px; line-height: 2; font-weight: 700; letter-spacing: .8px; }
@@ -64,7 +66,7 @@ body { margin: 0; background: #f5f7f8; font-family: -apple-system, BlinkMacSyste
   .app-nav { width: 100%; flex-wrap: wrap; }
   .app-nav a { padding: 7px 9px; }
   .management-shell { flex-direction: column; }
-  .management-sidebar { width: 100%; flex-direction: row; align-items: center; padding: 10px 16px; border-right: 0; border-bottom: 1px solid #e8edef; gap: 5px; }
+  .management-sidebar { width: 100%; flex-direction: row; flex-wrap: wrap; align-items: center; padding: 10px 16px; border-right: 0; border-bottom: 1px solid #e8edef; gap: 5px; }
   .sidebar-label, .sidebar-note { display: none; }
   .management-sidebar a { padding: 8px 12px; }
   .page-container { padding: 30px 18px 50px; }

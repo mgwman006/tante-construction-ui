@@ -1,17 +1,19 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import { projectApi } from "../api/projectApi";
 import { ProjectDetailsDTO } from "../models/project";
+import { MembershipDetailsDTO } from "../../../models/user";
 
-export const ManagementTokenContext = createContext<string | null>(null);
+type ManagementContext = { token: string; membership: MembershipDetailsDTO };
+export const ManagementTokenContext = createContext<ManagementContext | null>(null);
 
-export function useManagementToken() {
-  const token = useContext(ManagementTokenContext);
-  if (!token) throw new Error("Management authentication is required.");
-  return token;
+export function useManagement() {
+  const context = useContext(ManagementTokenContext);
+  if (!context) throw new Error("Management authentication and organization selection are required.");
+  return context;
 }
 
 export function useProjects() {
-  const token = useManagementToken();
+  const { token, membership } = useManagement();
   const [projects, setProjects] = useState<ProjectDetailsDTO[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -21,7 +23,7 @@ export function useProjects() {
     let active = true;
     setLoading(true);
     setError(null);
-    projectApi.getAllProjects(token)
+    projectApi.getProjectsByOrganization(membership.organizationId, token)
       .then((data) => { if (active) setProjects(data); })
       .catch((err: unknown) => {
         if (active) {
@@ -31,7 +33,7 @@ export function useProjects() {
       })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
-  }, [token, retry]);
+  }, [token, membership.organizationId, retry]);
 
   return { projects, loading, error, reload: () => setRetry((value) => value + 1) };
 }

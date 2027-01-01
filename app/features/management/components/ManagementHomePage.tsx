@@ -1,12 +1,13 @@
 import { Alert, Button, Card, Col, Row, Skeleton, Tag, Typography } from "antd";
 import { ArrowRightOutlined, AppstoreOutlined, CheckCircleOutlined, ClockCircleOutlined, ProjectOutlined } from "@ant-design/icons";
 import { Link } from "react-router-dom";
-import { useProjects } from "./useProjects";
+import { useManagement, useProjects } from "./useProjects";
 
 const { Title, Text, Paragraph } = Typography;
 
 export default function ManagementHomePage() {
   const { projects, loading, error, reload } = useProjects();
+  const { membership } = useManagement();
   const count = (status: string) => projects.filter((project) => String(project.status).toUpperCase() === status).length;
   const metrics = [
     { label: "Total projects", value: projects.length, icon: <AppstoreOutlined />, color: "teal" },
@@ -18,7 +19,7 @@ export default function ManagementHomePage() {
   return (
     <div className="page-container">
       <div className="page-heading">
-        <div><div className="eyebrow">YOUR WORKSPACE / OVERVIEW</div><Title level={1}>Management dashboard</Title><Paragraph>Track your projects and keep your work moving forward.</Paragraph></div>
+        <div><div className="eyebrow">YOUR WORKSPACE / OVERVIEW</div><Title level={1}>Management dashboard</Title><Paragraph>Track projects for {membership.organizationName}.</Paragraph></div>
         <Link to="/management/projects/create" className="primary-link">+ New project</Link>
       </div>
       {error && <Alert type="error" showIcon message="Unable to load projects" description={error} action={<Button onClick={reload}>Retry</Button>} className="page-alert" />}

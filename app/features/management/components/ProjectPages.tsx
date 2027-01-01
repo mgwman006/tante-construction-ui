@@ -1,10 +1,10 @@
-import { Alert, Button, Card, Form, Input, InputNumber, List, Spin, Tag, Typography, notification } from "antd";
+import { Alert, Button, Card, Form, Input, List, Spin, Tag, Typography, notification } from "antd";
 import { ArrowLeftOutlined, ArrowRightOutlined, ProjectOutlined } from "@ant-design/icons";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useState } from "react";
 import { projectApi } from "../api/projectApi";
 import { ProjectCreateDTO } from "../models/project";
-import { useManagementToken, useProjects } from "./useProjects";
+import { useManagement, useProjects } from "./useProjects";
 
 const { Title, Paragraph, Text } = Typography;
 
@@ -35,7 +35,6 @@ export function ProjectListPage() {
 }
 
 type ProjectFormValues = {
-  organizationId: number;
   name: string;
   description?: string;
   startDate: string;
@@ -43,14 +42,14 @@ type ProjectFormValues = {
 };
 
 export function ProjectCreatePage() {
-  const token = useManagementToken();
+  const { token, membership } = useManagement();
   const navigate = useNavigate();
   const [saving, setSaving] = useState(false);
   const [notificationApi, contextHolder] = notification.useNotification();
 
   const createProject = async (values: ProjectFormValues) => {
     const request: ProjectCreateDTO = {
-      organizationId: values.organizationId,
+      organizationId: membership.organizationId,
       name: values.name.trim(),
       description: values.description?.trim() ?? "",
       startDate: `${values.startDate}T00:00:00`,
@@ -75,9 +74,8 @@ export function ProjectCreatePage() {
       <PageTitle eyebrow="MANAGEMENT / PROJECTS" title="Create project" description="Add the details for your new construction project." />
       <Card className="dashboard-card form-card">
         <Title level={4}>Project information</Title>
-        <Paragraph type="secondary">An organization ID is required while membership selection is unavailable.</Paragraph>
+        <Paragraph type="secondary">Creating a project for {membership.organizationName}.</Paragraph>
         <Form<ProjectFormValues> layout="vertical" onFinish={createProject} requiredMark="optional">
-          <Form.Item name="organizationId" label="Organization ID" rules={[{ required: true, type: "number", min: 1, message: "Enter a valid organization ID." }]}><InputNumber min={1} precision={0} style={{ width: "100%" }} /></Form.Item>
           <Form.Item name="name" label="Project name" rules={[{ required: true, whitespace: true, message: "Enter a project name." }]}><Input placeholder="e.g. Riverside development" /></Form.Item>
           <Form.Item name="description" label="Description"><Input.TextArea rows={3} placeholder="Briefly describe this project" /></Form.Item>
           <Form.Item name="startDate" label="Start date" rules={[{ required: true, message: "Choose a start date." }]}><Input type="date" /></Form.Item>
