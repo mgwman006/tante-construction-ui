@@ -1,24 +1,51 @@
 import HomePage from "./components/HomePage";
+import AppLayout from "./components/AppLayout";
+import ManagementLayout from "./features/management/components/ManagementLayout";
 import ManagementHomePage from "./features/management/components/ManagementHomePage";
-import ProjectPage from "./features/management/components/ProjectPage";
+import { ProjectListPage, ProjectCreatePage, ProjectDetailPage } from "./features/management/components/ProjectPages";
+import { SiteListPage, SiteCreatePage, SiteDetailPage } from "./features/management/components/SitePages";
 import SiteReportingPage from "./features/site-reporting/SiteReportingPage";
+import { Outlet } from "react-router-dom";
 
 const routes = [
   {
     path: "/",
-    Component: HomePage
-  },
-  {
-    path: "/management",
-    Component: ManagementHomePage
-  },
-  {
-    path: "/management/projects/:id",
-    Component: ProjectPage
-  },
-  {
-    path: "/site-reporting",
-    Component: SiteReportingPage
+    Component: AppLayout,
+    children: [
+      { path: "", Component: HomePage },
+      {
+        path: "management",
+        Component: ManagementLayout,
+        children: [
+          { path: "", Component: ManagementHomePage },
+          {
+            path: "projects",
+            Component: Outlet,
+            children: [
+              { path: "", Component: ProjectListPage },
+              { path: "create", Component: ProjectCreatePage },
+              {
+                path: ":projectId",
+                Component: Outlet,
+                children: [
+                  { path: "", Component: ProjectDetailPage },
+                  {
+                    path: "sites",
+                    Component: Outlet,
+                    children: [
+                      { path: "", Component: SiteListPage },
+                      { path: "create", Component: SiteCreatePage },
+                      { path: ":siteId", Component: SiteDetailPage },
+                    ],
+                  },
+                ],
+              },
+            ],
+          },
+        ],
+      },
+      { path: "site-reporting", Component: SiteReportingPage },
+    ],
   }
 ];
 

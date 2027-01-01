@@ -1,135 +1,62 @@
-import { ArrowRightOutlined } from "@ant-design/icons";
-import { Button, Card, List, notification, Typography } from "antd";
-import { useEffect, useState } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
-import { MembershipDetailsDTO, AccountState } from "../../../models/user";
-import { useAccount } from "../../../store/account/AccountContext";
+import { Alert, Button, Card, Col, Row, Skeleton, Tag, Typography } from "antd";
+import { ArrowRightOutlined, AppstoreOutlined, CheckCircleOutlined, ClockCircleOutlined, ProjectOutlined } from "@ant-design/icons";
+import { Link } from "react-router-dom";
+import { useProjects } from "./useProjects";
 
-const { Paragraph, Title } = Typography;
-const authUrl = import.meta.env.VITE_AUTH_URL?.trim();
-
-function isTokenExpired(token?: string): boolean {
-  if (!token) {
-    return true;
-  }
-
-  try {
-    const payloadPart = token.split(".")[1];
-    if (!payloadPart) {
-      return true;
-    }
-
-    const payload = JSON.parse(atob(payloadPart.replace(/-/g, "+").replace(/_/g, "/")));
-    return typeof payload?.exp !== "number" || Date.now() >= payload.exp * 1000;
-  } catch (error) {
-    console.error("Failed to decode JWT", error);
-    return true;
-  }
-}
+const { Title, Text, Paragraph } = Typography;
 
 export default function ManagementHomePage() {
-  const [searchParams] = useSearchParams();
-  const accountStateString = searchParams.get("state");
-  const [notificationApi, contextHolder] = notification.useNotification();
-  const { accountState, dispatchAccountState } = useAccount();
-  const [memberships, setMemberships] = useState<MembershipDetailsDTO[]>([]);
-  const [loading, setLoading] = useState(true);
-  const navigate = useNavigate();
-
-  useEffect(() => {
-    const redirectToAuth = () => {
-      if (!authUrl) {
-        console.error("VITE_AUTH_URL is not configured.");
-        notificationApi.error({
-          message: "Sign-in unavailable",
-          description: "VITE_AUTH_URL is not configured.",
-        });
-        setLoading(false);
-        return;
-      }
-
-      const authRedirect = new URL(authUrl);
-      authRedirect.searchParams.set("outGoingUrl", `${window.location.origin}/management`);
-      authRedirect.searchParams.set("phoneNumber", "");
-      window.location.assign(authRedirect.toString());
-    };
-
-    if (!accountStateString) {
-      redirectToAuth();
-      return;
-    }
-
-    try {
-      const receivedAccountState = JSON.parse(accountStateString) as AccountState;
-      const accountDetails = receivedAccountState.accountDetails;
-      if (!accountDetails) {
-        console.error("Account state payload is missing accountDetails");
-        notificationApi.error({
-          message: "Sign-in failed",
-          description: "The sign-in response did not include account details.",
-        });
-        setLoading(false);
-        return;
-      }
-
-      if (isTokenExpired(accountDetails.token)) {
-        notificationApi.error({
-          message: "Session expired",
-          description: "Your sign-in session has expired. Please sign in again.",
-        });
-        dispatchAccountState({ type: "LOGOUT" });
-        redirectToAuth();
-        return;
-      }
-
-      setMemberships(accountDetails.userDetails.memberships ?? []);
-      if (!accountState.accountDetails || accountState.accountDetails.token !== accountDetails.token) {
-        dispatchAccountState({ type: "FETCH_SUCCESS", payload: accountDetails });
-      }
-      setLoading(false);
-    } catch (error) {
-      console.error("Failed to parse account state from URL", error);
-      notificationApi.error({
-        message: "Sign-in failed",
-        description: "The sign-in response could not be read.",
-      });
-      setLoading(false);
-    }
-  }, [accountState.accountDetails, accountStateString, dispatchAccountState, notificationApi]);
+  const { projects, loading, error, reload } = useProjects();
+  const count = (status: string) => projects.filter((project) => String(project.status).toUpperCase() === status).length;
+  const metrics = [
+    { label: "Total projects", value: projects.length, icon: <AppstoreOutlined />, color: "teal" },
+    { label: "In progress", value: count("IN_PROGRESS"), icon: <ProjectOutlined />, color: "blue" },
+    { label: "In planning", value: count("PLANNING"), icon: <ClockCircleOutlined />, color: "amber" },
+    { label: "Completed", value: count("COMPLETED"), icon: <CheckCircleOutlined />, color: "green" },
+  ];
 
   return (
-    <main style={{ maxWidth: 860, margin: "0 auto", padding: "48px 24px" }}>
-      {contextHolder}
-      <Card style={{ borderRadius: 16 }}>
-        <Title level={2}>Management</Title>
-        <Paragraph type="secondary">Choose an organization to manage its construction projects.</Paragraph>
-
-        {loading ? (
-          <Paragraph>Loading your management workspaces...</Paragraph>
-        ) : memberships.length > 0 ? (
-          <List
-            dataSource={memberships}
-            renderItem={(membership) => (
-              <List.Item
-                actions={[
-                  <Button
-                    key={membership.id}
-                    type="link"
-                    icon={<ArrowRightOutlined />}
-                    onClick={() => navigate(`/management/projects/${membership.organizationId}`)}
-                  >
-                    Open workspace
-                  </Button>,
-                ]}
-              >
-                <List.Item.Meta title={membership.organizationName} />
-              </List.Item>
-            )}
-          />
-        ) : (
-          <Paragraph>You need to be part of an organization to manage projects.</Paragraph>
-        )}
-      </Card>
-    </main>
+    <div className="page-container">
+      <div className="page-heading">
+        <div><div className="eyebrow">YOUR WORKSPACE / OVERVIEW</div><Title level={1}>Management dashboard</Title><Paragraph>Track your projects and keep your work moving forward.</Paragraph></div>
+        <Link to="/management/projects/create" className="primary-link">+ New project</Link>
+      </div>
+      {error && <Alert type="error" showIcon message="Unable to load projects" description={error} action={<Button onClick={reload}>Retry</Button>} className="page-alert" />}
+      <Row gutter={[16, 16]}>
+        {metrics.map((metric) => (
+          <Col key={metric.label} xs={24} sm={12} xl={6}>
+            <Card className="metric-card">
+              <div className={`metric-icon ${metric.color}`}>{metric.icon}</div>
+              <Text className="metric-label">{metric.label}</Text>
+              <div className="metric-value">{loading ? "—" : error ? "—" : metric.value}</div>
+              <Text className="metric-caption">Projects</Text>
+            </Card>
+          </Col>
+        ))}
+      </Row>
+      <Row gutter={[20, 20]} className="dashboard-row">
+        <Col xs={24} lg={16}>
+          <Card className="dashboard-card">
+            <div className="section-heading"><div><Title level={4}>Projects</Title><Text type="secondary">Your construction projects</Text></div><Link to="/management/projects">View all <ArrowRightOutlined /></Link></div>
+            {loading ? <Skeleton active paragraph={{ rows: 3 }} /> : error ? <Text type="secondary">Projects could not be loaded.</Text> :
+              projects.length === 0 ? <div className="empty-panel">No projects yet. Create your first project to get started.</div> :
+                projects.slice(0, 5).map((project) => (
+                  <Link className="project-row" to={`/management/projects/${project.id}`} key={project.id}>
+                    <span className="project-avatar"><ProjectOutlined /></span>
+                    <span className="project-copy"><strong>{project.name}</strong><small>{project.code || `Project #${project.id}`}</small></span>
+                    <Tag color="cyan">{String(project.status).replace(/_/g, " ")}</Tag><ArrowRightOutlined />
+                  </Link>
+                ))}
+          </Card>
+        </Col>
+        <Col xs={24} lg={8}>
+          <Card className="dashboard-card">
+            <div className="section-heading"><div><Title level={4}>Quick actions</Title><Text type="secondary">Get straight to work</Text></div></div>
+            <Link className="quick-action" to="/management/projects/create"><span className="quick-icon">+</span><span><strong>Create a project</strong><small>Set up a new construction project</small></span><ArrowRightOutlined /></Link>
+            <Link className="quick-action" to="/management/projects"><span className="quick-icon"><ProjectOutlined /></span><span><strong>Browse projects</strong><small>View projects and their sites</small></span><ArrowRightOutlined /></Link>
+          </Card>
+        </Col>
+      </Row>
+    </div>
   );
 }

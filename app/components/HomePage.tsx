@@ -1,14 +1,13 @@
 import { ArrowRightOutlined, BuildOutlined, FileTextOutlined } from "@ant-design/icons";
-import { Button, Card, Col, Layout, Row, Typography } from "antd";
+import { Button, Card, Col, Row, Typography } from "antd";
 import { useNavigate } from "react-router-dom";
 
-const { Header, Content } = Layout;
 const { Paragraph, Title } = Typography;
 
 const options = [
   {
     title: "Management",
-    description: "Manage construction projects and choose an organization workspace.",
+    description: "Oversee construction projects and track progress across your portfolio.",
     icon: <BuildOutlined />,
     path: "/management",
     color: "#0F766E",
@@ -30,21 +29,7 @@ export default function HomePage() {
   const navigate = useNavigate();
 
   return (
-    <Layout style={{ minHeight: "100vh", background: "#F8FAFC" }}>
-      <Header
-        style={{
-          display: "flex",
-          alignItems: "center",
-          background: "#0F172A",
-          padding: "0 24px",
-        }}
-      >
-        <Title level={4} style={{ color: "#fff", margin: 0 }}>
-          <span style={{ color: "#14B8A6" }}>Tante</span> Construction
-        </Title>
-      </Header>
-
-      <Content style={{ padding: "64px 24px" }}>
+    <div style={{ minHeight: "calc(100vh - 64px)", background: "#F8FAFC", padding: "64px 24px" }}>
         <main style={{ maxWidth: 1040, margin: "0 auto" }}>
           <div style={{ maxWidth: 680, marginBottom: 36 }}>
             <Title level={1} style={{ color: "#0F172A", fontSize: "clamp(34px, 5vw, 48px)" }}>
@@ -103,7 +88,6 @@ export default function HomePage() {
             ))}
           </Row>
         </main>
-      </Content>
-    </Layout>
+    </div>
   );
 }
