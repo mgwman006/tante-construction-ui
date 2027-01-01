@@ -1,6 +1,3 @@
-import { MembershipDetailsDTO } from "./user";
-
-
 export interface ProjectDetailsDTO
 {
   id: number;

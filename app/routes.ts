@@ -1,22 +1,24 @@
-import Home from "./components/Home";
 import HomePage from "./components/HomePage";
-import RentalProfilePage from "./components/project/RentalProfilePage";
+import ManagementHomePage from "./features/management/components/ManagementHomePage";
+import ProjectPage from "./features/management/components/ProjectPage";
+import SiteReportingPage from "./features/site-reporting/SiteReportingPage";
 
 const routes = [
   {
     path: "/",
-    Component: Home,
-    children: [
-      {
-        path:"",
-        Component: HomePage
-      }
-      ,
-      {
-        path: "rental-profile/:id",
-        Component: RentalProfilePage
-      }
-    ]
+    Component: HomePage
+  },
+  {
+    path: "/management",
+    Component: ManagementHomePage
+  },
+  {
+    path: "/management/projects/:id",
+    Component: ProjectPage
+  },
+  {
+    path: "/site-reporting",
+    Component: SiteReportingPage
   }
 ];
 

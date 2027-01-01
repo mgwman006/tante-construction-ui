@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { Button, Card, Col, Row, Space, Spin, List, Typography, notification, Modal, Form, Input, InputNumber } from "antd";
 import { ArrowLeftOutlined } from "@ant-design/icons";
-import { ProjectDetailsDTO, ProjectCreateDTO} from "../../models/project";
-import { projectApi } from "../../api/api";
+import { ProjectDetailsDTO, ProjectCreateDTO} from "../models/project";
+import { projectApi } from "../api/projectApi";
 
 const { Title, Text } = Typography;
 
@@ -89,10 +89,10 @@ export default function ProjectDetails({ rentalProfileId, token, onBack }: Proje
         <Card style={{ marginTop: 24 }}>
             <Row justify="space-between" align="middle">
                 <Col>
-                    <Title level={5}>Leases</Title>
+                    <Title level={5}>Projects</Title>
                 </Col>
                 <Col>
-                    <Button type="primary" onClick={() => setCreateVisible(true)}>Create Lease</Button>
+                    <Button type="primary" onClick={() => setCreateVisible(true)}>Create Project</Button>
                 </Col>
             </Row>
 
@@ -121,9 +121,9 @@ export default function ProjectDetails({ rentalProfileId, token, onBack }: Proje
             </div>
         </Card>
 
-      {/* Create Lease Modal */}
+      {/* Create Project Modal */}
       <Modal
-        title="Create Lease"
+        title="Create Project"
         visible={createVisible}
         onCancel={() => setCreateVisible(false)}
         footer={null}

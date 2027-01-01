@@ -1,6 +1,6 @@
 import axios from 'axios';
-import { ApiResponse } from '../models/common';
-import { ApiError } from '../models/error';
+import { ApiResponse } from '../../../models/common';
+import { ApiError } from '../../../models/error';
 import { ProjectCreateDTO, ProjectDetailsDTO } from '../models/project';
 
 const apiUrl = import.meta.env.VITE_RENT_MANAGER_API_URL;

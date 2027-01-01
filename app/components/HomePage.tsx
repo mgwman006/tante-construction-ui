@@ -1,174 +1,109 @@
+import { ArrowRightOutlined, BuildOutlined, FileTextOutlined } from "@ant-design/icons";
+import { Button, Card, Col, Layout, Row, Typography } from "antd";
+import { useNavigate } from "react-router-dom";
 
-import {
-  Button,
-  Card,
-  Col,
-  Row,
-  Timeline,
-  Typography,
-  Badge,
-  Tag,
-  notification,
-  Modal,
-  Form,
-  Input,
-  Select,
-} from "antd";
-import {
-  ArrowRightOutlined,
-  HomeOutlined,
-  DollarOutlined,
-  TeamOutlined,
-  BarChartOutlined,
-  PlayCircleOutlined,
-  CheckCircleFilled,
-  ThunderboltFilled,
-  SafetyCertificateFilled,
-  MobileFilled,
-  RightCircleFilled,
-} from "@ant-design/icons";
-import { useSearchParams, useNavigate } from "react-router-dom";
-import { AccountState, MembershipDetailsDTO } from "../models/user";
-import { useAccount } from "../store/account/AccountContext";
-import { useEffect, useState } from "react";
-import { handleApiError } from "../utilities/error-handler";
+const { Header, Content } = Layout;
+const { Paragraph, Title } = Typography;
 
-const { Title, Paragraph, Text } = Typography;
+const options = [
+  {
+    title: "Management",
+    description: "Manage construction projects and choose an organization workspace.",
+    icon: <BuildOutlined />,
+    path: "/management",
+    color: "#0F766E",
+    background: "#CCFBF1",
+    action: "Go to management",
+  },
+  {
+    title: "Site Reporting",
+    description: "Open the onsite team workspace for site updates and daily reports.",
+    icon: <FileTextOutlined />,
+    path: "/site-reporting",
+    color: "#2563EB",
+    background: "#DBEAFE",
+    action: "Go to site reporting",
+  },
+];
 
-// ─── Brand tokens ───────────────────────────────────────────
-const NAVY = "#0F172A";
-const TEAL = "#0F766E";
-const TEAL_L = "#14B8A6";
-const AMBER = "#D4A017";
-const MUTED = "#64748B";
-const BORDER = "#E2E8F0";
-const OFF = "#F8FAFC";
-
-const authUrl = import.meta.env.VITE_AUTH_URL?.trim();
-const projectManagerUrl = import.meta.env.VITE_PROJECT_MANAGER_UI_URL?.trim();
-
-function isTokenExpired(token?: string): boolean {
-  if (!token) {
-    return true;
-  }
-
-  try {
-    const parts = token.split(".");
-    if (parts.length < 2) {
-      return true;
-    }
-
-    const payload = JSON.parse(atob(parts[1].replace(/-/g, "+").replace(/_/g, "/")));
-    const exp = payload?.exp;
-
-    if (typeof exp !== "number") {
-      return true;
-    }
-
-    return Date.now() >= exp * 1000;
-  } catch (error) {
-    console.error("Failed to decode JWT", error);
-    return true;
-  }
-}
-
-export default function HomePage() 
-{
-  const [searchParams] = useSearchParams();
-  const accountStateString = searchParams.get("state");
-  const [notificationApi, contextHolder] = notification.useNotification();
-  const { accountState, dispatchAccountState } = useAccount();
-  const [memberships, setMemberships] = useState<MembershipDetailsDTO[]>([]);
-  const [form] = Form.useForm();
+export default function HomePage() {
   const navigate = useNavigate();
 
-
-  const navigateToAuth = (nextApp: string = "project-manager", phone?: string) => {
-    if (!authUrl) {
-      console.error("VITE_AUTH_URL is not configured.");
-      return;
-    }
-
-    const outGoingUrlValue = nextApp === "project-manager" ? projectManagerUrl : null;
-    if (!outGoingUrlValue) {
-      console.error("Unable to resolve outgoing URL for auth redirect.");
-      return;
-    }
-
-    const url = `${authUrl}?outGoingUrl=${encodeURIComponent(outGoingUrlValue)}&phoneNumber=${encodeURIComponent("")}`;
-    window.location.href = url;
-  };
-
-  useEffect(() => {
-    if (!accountStateString) {
-      navigateToAuth();
-      return;
-    }
-
-    try {
-      const receivedAccountState: AccountState = JSON.parse(accountStateString);
-      const accountDetails = receivedAccountState.accountDetails;
-      if (!accountDetails) {
-        console.error("Account state payload is missing accountDetails");
-        return;
-      }
-
-      if (isTokenExpired(accountDetails.token)) {
-        notificationApi.error({
-          message: "Session expired",
-          description: "Your sign-in session has expired. Please sign in again.",
-        });
-        dispatchAccountState({ type: "LOGOUT" });
-        navigateToAuth();
-        return;
-      }
-
-      setMemberships(accountDetails.userDetails.memberships);
-
-      if (!accountState.accountDetails || accountState.accountDetails.token !== accountDetails.token) {
-        dispatchAccountState({ type: "FETCH_SUCCESS", payload: accountDetails });
-      }
-
-    } catch (error) {
-      console.error("Failed to parse account state from URL", error);
-    }
-  }, []);
-
- 
-
-  
-
   return (
-    <div style={{ minHeight: "100vh", background: "#fff", fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
-      {contextHolder}
+    <Layout style={{ minHeight: "100vh", background: "#F8FAFC" }}>
+      <Header
+        style={{
+          display: "flex",
+          alignItems: "center",
+          background: "#0F172A",
+          padding: "0 24px",
+        }}
+      >
+        <Title level={4} style={{ color: "#fff", margin: 0 }}>
+          <span style={{ color: "#14B8A6" }}>Tante</span> Construction
+        </Title>
+      </Header>
 
-      {
-        memberships.length > 0 ? (
-          <Card style={{ margin: "20px" }}>
-            <Title level={4}>Select Rental Profile</Title>
-            {memberships.map((membership) => (
-              <Card
-                key={membership.id}
-                style={{ marginBottom: "10px", cursor: "pointer" }}
-                hoverable
-                onClick={() => {
-                  navigate(`/rental-profile/${membership.organizationId}`);
-                }}
-              >
-                <Row gutter={16}>
-                  <Col span={12}>
-                    {membership.organizationName} <ArrowRightOutlined style={{ color: TEAL_L, marginLeft: 8 }} />
-                  </Col>
-                </Row>
-              </Card>
+      <Content style={{ padding: "64px 24px" }}>
+        <main style={{ maxWidth: 1040, margin: "0 auto" }}>
+          <div style={{ maxWidth: 680, marginBottom: 36 }}>
+            <Title level={1} style={{ color: "#0F172A", fontSize: "clamp(34px, 5vw, 48px)" }}>
+              Where would you like to go?
+            </Title>
+            <Paragraph style={{ color: "#64748B", fontSize: 16 }}>
+              Choose the workspace that matches your role.
+            </Paragraph>
+          </div>
+
+          <Row gutter={[20, 20]}>
+            {options.map((option) => (
+              <Col key={option.path} xs={24} md={12}>
+                <Card
+                  style={{
+                    height: "100%",
+                    borderRadius: 16,
+                    borderColor: "#E2E8F0",
+                    boxShadow: "0 12px 32px rgba(15, 23, 42, 0.06)",
+                  }}
+                  styles={{ body: { padding: 28 } }}
+                >
+                  <div
+                    aria-hidden="true"
+                    style={{
+                      width: 52,
+                      height: 52,
+                      borderRadius: 14,
+                      display: "grid",
+                      placeItems: "center",
+                      background: option.background,
+                      color: option.color,
+                      fontSize: 24,
+                      marginBottom: 20,
+                    }}
+                  >
+                    {option.icon}
+                  </div>
+                  <Title level={3} style={{ color: "#0F172A", marginBottom: 8 }}>
+                    {option.title}
+                  </Title>
+                  <Paragraph style={{ minHeight: 48, color: "#64748B" }}>
+                    {option.description}
+                  </Paragraph>
+                  <Button
+                    type="primary"
+                    size="large"
+                    icon={<ArrowRightOutlined />}
+                    onClick={() => navigate(option.path)}
+                    style={{ background: option.color, borderColor: option.color, fontWeight: 600 }}
+                  >
+                    {option.action}
+                  </Button>
+                </Card>
+              </Col>
             ))}
-          </Card>
-        )   
-       : (
-        <p>You need to be part of an organization to manage projects.</p>
-      )
-     }
-    </div>
-
+          </Row>
+        </main>
+      </Content>
+    </Layout>
   );
 }
