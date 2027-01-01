@@ -78,11 +78,11 @@ export interface UserDetailsDTO
 
 export interface MembershipDetailsDTO
 {
-  id:number;
-  userId:number,
-  rentalProfileId:number,
-  rentalProfileName:string,
-  businessRoles:string[]
+  id: number;
+  userId: number;
+  organizationId: number;
+  organizationName: string;
+  membershipRole: string;
 }
 
 export type AccountAction =

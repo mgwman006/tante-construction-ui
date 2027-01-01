@@ -1,6 +1,6 @@
 import Home from "./components/Home";
 import HomePage from "./components/HomePage";
-import RentalProfilePage from "./components/rentalprofile/RentalProfilePage";
+import RentalProfilePage from "./components/project/RentalProfilePage";
 
 const routes = [
   {

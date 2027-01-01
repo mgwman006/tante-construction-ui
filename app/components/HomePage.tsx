@@ -31,10 +31,7 @@ import { useSearchParams, useNavigate } from "react-router-dom";
 import { AccountState, MembershipDetailsDTO } from "../models/user";
 import { useAccount } from "../store/account/AccountContext";
 import { useEffect, useState } from "react";
-import { membershipApi, rentalProfileApi } from "../api/api";
 import { handleApiError } from "../utilities/error-handler";
-import { CreateRentalProfileDTO } from "../models/rentalprofile";
-import CreateRentalProfile from "./rentalprofile/CreateRentalProfile";
 
 const { Title, Paragraph, Text } = Typography;
 
@@ -48,7 +45,7 @@ const BORDER = "#E2E8F0";
 const OFF = "#F8FAFC";
 
 const authUrl = import.meta.env.VITE_AUTH_URL?.trim();
-const rentManagerUrl = import.meta.env.VITE_RENT_MANAGER_URL?.trim();
+const projectManagerUrl = import.meta.env.VITE_PROJECT_MANAGER_UI_URL?.trim();
 
 function isTokenExpired(token?: string): boolean {
   if (!token) {
@@ -86,30 +83,13 @@ export default function HomePage()
   const navigate = useNavigate();
 
 
-   const getMembershipStatus = async (phoneNumber: string, token?: string) => {
-    try 
-    {
-      if (!token) {
-        console.warn("No token available for membership request, skipping call.");
-        return;
-      }
-      const response : MembershipDetailsDTO[] = await membershipApi.getAllMembershipsByPhoneNumber(phoneNumber, token);
-      setMemberships(response);
-      console.log("Memberships:", response);
-    } 
-    catch (error:any) 
-    {
-        handleApiError(error,notificationApi);
-    }
-  }
-
-  const navigateToAuth = (nextApp: string = "rent-manager", phone?: string) => {
+  const navigateToAuth = (nextApp: string = "project-manager", phone?: string) => {
     if (!authUrl) {
       console.error("VITE_AUTH_URL is not configured.");
       return;
     }
 
-    const outGoingUrlValue = nextApp === "rent-manager" ? rentManagerUrl : null;
+    const outGoingUrlValue = nextApp === "project-manager" ? projectManagerUrl : null;
     if (!outGoingUrlValue) {
       console.error("Unable to resolve outgoing URL for auth redirect.");
       return;
@@ -127,32 +107,28 @@ export default function HomePage()
 
     try {
       const receivedAccountState: AccountState = JSON.parse(accountStateString);
-      const details = receivedAccountState.accountDetails;
-      if (!details) {
+      const accountDetails = receivedAccountState.accountDetails;
+      if (!accountDetails) {
         console.error("Account state payload is missing accountDetails");
         return;
       }
 
-      if (isTokenExpired(details.token)) {
+      if (isTokenExpired(accountDetails.token)) {
         notificationApi.error({
           message: "Session expired",
           description: "Your sign-in session has expired. Please sign in again.",
         });
         dispatchAccountState({ type: "LOGOUT" });
+        navigateToAuth();
         return;
       }
 
-      if (!accountState.accountDetails || accountState.accountDetails.token !== details.token) {
-        dispatchAccountState({ type: "FETCH_SUCCESS", payload: details });
+      setMemberships(accountDetails.userDetails.memberships);
+
+      if (!accountState.accountDetails || accountState.accountDetails.token !== accountDetails.token) {
+        dispatchAccountState({ type: "FETCH_SUCCESS", payload: accountDetails });
       }
 
-      getMembershipStatus(
-        details.userDetails?.phoneNumber as string,
-        details.token
-      );
-      form.setFieldsValue({
-        phoneNumber: details.userDetails?.phoneNumber,
-      });
     } catch (error) {
       console.error("Failed to parse account state from URL", error);
     }
@@ -176,12 +152,12 @@ export default function HomePage()
                 style={{ marginBottom: "10px", cursor: "pointer" }}
                 hoverable
                 onClick={() => {
-                  navigate(`/rental-profile/${membership.rentalProfileId}`);
+                  navigate(`/rental-profile/${membership.organizationId}`);
                 }}
               >
                 <Row gutter={16}>
                   <Col span={12}>
-                    {membership.rentalProfileName} <ArrowRightOutlined style={{ color: TEAL_L, marginLeft: 8 }} />
+                    {membership.organizationName} <ArrowRightOutlined style={{ color: TEAL_L, marginLeft: 8 }} />
                   </Col>
                 </Row>
               </Card>
@@ -189,7 +165,7 @@ export default function HomePage()
           </Card>
         )   
        : (
-        <CreateRentalProfile token={accountState.accountDetails?.token ?? null} />
+        <p>You need to be part of an organization to manage projects.</p>
       )
      }
     </div>

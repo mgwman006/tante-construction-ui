@@ -1,22 +1,21 @@
 import { useEffect, useState } from "react";
 import { Button, Card, Col, Row, Space, Spin, List, Typography, notification, Modal, Form, Input, InputNumber } from "antd";
 import { ArrowLeftOutlined } from "@ant-design/icons";
-import { RentalProfileDetailsDTO, RentalUnitDetailsDTO } from "../../models/rentalprofile";
-import { rentalProfileApi } from "../../api/api";
-import { LeaseDTO, CreateLeaseDTO } from "../../models/lease";
+import { ProjectDetailsDTO, ProjectCreateDTO} from "../../models/project";
+import { projectApi } from "../../api/api";
 
 const { Title, Text } = Typography;
 
-type RentalProfileDetailsProps = {
+type ProjectDetailsProps = {
   rentalProfileId: number;
   token: string | null;
   onBack: () => void;
 };
 
-export default function RentalProfileDetails({ rentalProfileId, token, onBack }: RentalProfileDetailsProps) {
-  const [profile, setProfile] = useState<RentalProfileDetailsDTO | null>(null);
+export default function ProjectDetails({ rentalProfileId, token, onBack }: ProjectDetailsProps) {
+  const [profile, setProfile] = useState<ProjectDetailsDTO | null>(null);
   const [loading, setLoading] = useState(false);
-  const [leases, setLeases] = useState<LeaseDTO[]>([]);
+  const [leases, setLeases] = useState<ProjectDetailsDTO[]>([]);
   const [leasesLoading, setLeasesLoading] = useState(false);
   const [createVisible, setCreateVisible] = useState(false);
   const [displayCount, setDisplayCount] = useState<number>(5);
@@ -27,19 +26,19 @@ export default function RentalProfileDetails({ rentalProfileId, token, onBack }:
     if (!token) {
       notificationApi.error({
         message: "Authentication Required",
-        description: "Please sign in again to load rental profile details.",
+        description: "Please sign in again to load project details.",
       });
       return;
     }
 
     setLoading(true);
     try {
-      const data = await rentalProfileApi.getRentalProfileDetails(rentalProfileId, token);
+      const data = await projectApi.getProjectDetails(0, token);
       setProfile(data);
     } catch (error: any) {
       notificationApi.error({
         message: "Failed to load profile",
-        description: error?.message ?? "Unable to fetch rental profile details.",
+        description: error?.message ?? "Unable to fetch project details.",
       });
     } finally {
       setLoading(false);
@@ -53,7 +52,7 @@ export default function RentalProfileDetails({ rentalProfileId, token, onBack }:
 
     setLeasesLoading(true);
     try {
-      const data = await rentalProfileApi.getLeasesByRentalProfile(rentalProfileId, token);
+      const data = await projectApi.getAllProjects(token);
       setLeases(data);
     } catch (error: any) {
       notificationApi.error({ message: "Failed to load leases", description: error?.message ?? "" });
@@ -80,7 +79,7 @@ export default function RentalProfileDetails({ rentalProfileId, token, onBack }:
             <Space>
               <Button icon={<ArrowLeftOutlined />} onClick={onBack} />
               <Title level={4} style={{ margin: 0 }}>
-                {profile ? `${profile.name}` : "No Profile Name"} {profile ? (profile.businessEmail) : ""}
+                {profile ? `${profile.name}` : "No Profile Name"} {profile ? (profile.description) : ""}
               </Title>
             </Space>
           </Col>
@@ -106,12 +105,7 @@ export default function RentalProfileDetails({ rentalProfileId, token, onBack }:
                     <Card style={{ width: '100%' }}>
                       <Row justify="space-between" align="middle">
                         <Col>
-                          <Text strong>{lease.tenant?.name ?? lease.tenantName ?? `Lease #${lease.id}`}</Text>
-                          <div style={{ color: '#555' }}>{lease.unitId ? `Unit ${lease.unitId}` : ''}</div>
-                        </Col>
-                        <Col style={{ textAlign: 'right' }}>
-                          <div>KES {lease.rentAmount ?? lease.amountDue ?? 0}</div>
-                          <div style={{ color: '#888' }}>{lease.startDate} → {lease.endDate}</div>
+                          <Text strong>{lease.name ?? lease.description ?? `Project #${lease.id}`}</Text>
                         </Col>
                       </Row>
                     </Card>
@@ -146,31 +140,27 @@ export default function RentalProfileDetails({ rentalProfileId, token, onBack }:
               return;
             }
 
-            const newLease: CreateLeaseDTO = {
-              rentalProfileId,
-              unitId: values.unitId,
-              tenantName: values.tenantName,
-              rentAmount: values.rentAmount,
-              rentPeriod: values.rentPeriod,
-              requiredDeposit: values.requiredDeposit,
-              currency: values.currency,
+            const newLease: ProjectCreateDTO = {
+              organizationId: values.organizationId,
+              name: values.name,
+              description: values.description,
               startDate: values.startDate,
-              endDate: values.endDate,
+              expectedEndDate: values.expectedEndDate,
             };
 
             try {
-              await rentalProfileApi.createLease(newLease, token);
+              await projectApi.createProject(newLease, token);
               notificationApi.success({
-                message: "Lease Created",
-                description: "The lease has been successfully created.",
+                message: "Project Created",
+                description: "The project has been successfully created.",
               });
               setCreateVisible(false);
               createForm.resetFields();
               loadLeases(); // Refresh the leases list
             } catch (error: any) {
               notificationApi.error({
-                message: "Failed to create lease",
-                description: error?.message ?? "Unable to create lease.",
+                message: "Failed to create project",
+                description: error?.message ?? "Unable to create project.",
               });
             }
           }}
@@ -196,12 +186,12 @@ export default function RentalProfileDetails({ rentalProfileId, token, onBack }:
           <Form.Item name="startDate" label="Start Date" rules={[{ required: true, message: "Please input the start date!" }]}>
             <Input type="date" />
           </Form.Item>
-          <Form.Item name="endDate" label="End Date" rules={[{ required: true, message: "Please input the end date!" }]}>
+          <Form.Item name="expectedEndDate" label="Expected End Date" rules={[{ required: true, message: "Please input the expected end date!" }]}>
             <Input type="date" />
           </Form.Item>
           <Form.Item>
             <Button type="primary" htmlType="submit">
-              Create Lease
+              Create Project
             </Button>
           </Form.Item>
         </Form>

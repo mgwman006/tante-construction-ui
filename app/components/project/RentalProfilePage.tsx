@@ -1,9 +1,9 @@
 import React from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import RentalProfileDetails from "./RentalProfileDetails";
+import RentalProfileDetails from "./ProjectDetails";
 import { useAccount } from "../../store/account/AccountContext";
 
-export default function RentalProfilePage() {
+export default function ProjectPage() {
   const { id } = useParams();
   const navigate = useNavigate();
   const { accountState } = useAccount();
