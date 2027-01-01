@@ -4,7 +4,6 @@ body { margin: 0; background: #f5f7f8; font-family: -apple-system, BlinkMacSyste
 .app-header { min-height: 68px; background: #0f172a; display: flex; align-items: center; justify-content: space-between; padding: 0 36px; gap: 20px; }
 .brand { display: flex; align-items: center; gap: 10px; color: white; font-weight: 750; font-size: 19px; text-decoration: none; white-space: nowrap; }
 .brand:hover { color: white; }
-.brand-mark { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 9px; color: #042f2e; background: #2dd4bf; font-size: 25px; line-height: 1; }
 .brand-subtitle { margin-left: 5px; font-size: 10px; letter-spacing: 1.4px; color: #9fb1bf; font-weight: 700; }
 .app-nav { display: flex; align-items: center; gap: 6px; }
 .app-nav a { color: #b7c5d4; font-size: 13px; font-weight: 600; padding: 9px 13px; border-radius: 7px; text-decoration: none; }

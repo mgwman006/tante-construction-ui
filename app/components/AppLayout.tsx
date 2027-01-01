@@ -5,7 +5,6 @@ export default function AppLayout() {
     <div className="app-shell">
       <header className="app-header">
         <Link className="brand" to="/" aria-label="Tante Construction home">
-          <span className="brand-mark">t</span>
           <span>tante <span className="brand-subtitle">CONSTRUCTION</span></span>
         </Link>
         <nav className="app-nav" aria-label="Main navigation">
