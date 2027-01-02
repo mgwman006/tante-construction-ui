@@ -3,7 +3,8 @@ import AppLayout from "./components/AppLayout";
 import ManagementLayout from "./features/management/components/ManagementLayout";
 import ManagementHomePage from "./features/management/components/ManagementHomePage";
 import { ProjectListPage, ProjectCreatePage, ProjectDetailPage } from "./features/management/components/ProjectPages";
-import { SiteListPage, SiteCreatePage, SiteDetailPage } from "./features/management/components/SitePages";
+import { SiteListPage, SiteCreatePage } from "./features/management/components/SitePages";
+import SiteDetailPage from "./features/management/components/SiteDetailPage";
 import SiteReportingPage from "./features/site-reporting/SiteReportingPage";
 import { Outlet } from "react-router-dom";
 

@@ -33,3 +33,30 @@ export interface SiteDetailsDTO {
   location: SiteLocation | null;
   createdByUserAccountId: number;
 }
+
+export interface SiteTaskCreateDTO {
+  name: string;
+  description: string;
+  startDate: string;
+  expectedEndDate: string;
+}
+
+export interface TaskActivityCreateDTO {
+  name: string;
+  description: string;
+  startDate: string;
+  expectedEndDate: string;
+}
+
+export interface TaskActivityDTO extends TaskActivityCreateDTO {
+  id: number;
+  taskId: number;
+  actualEndDate: string | null;
+}
+
+export interface SiteTaskDTO extends SiteTaskCreateDTO {
+  id: number;
+  siteId: number;
+  actualEndDate: string | null;
+  activities: TaskActivityDTO[];
+}

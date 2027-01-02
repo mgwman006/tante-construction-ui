@@ -1,5 +1,5 @@
 import { Alert, Button, Card, Form, Input, InputNumber, List, Radio, Tag, Typography, notification } from "antd";
-import { ArrowLeftOutlined, EnvironmentOutlined } from "@ant-design/icons";
+import { ArrowLeftOutlined, ArrowRightOutlined, EnvironmentOutlined } from "@ant-design/icons";
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useAccount } from "../../../store/account/AccountContext";
@@ -9,7 +9,7 @@ import { useManagement } from "./useProjects";
 
 const { Title, Paragraph, Text } = Typography;
 
-function parseProjectId(value: string | undefined): number | null {
+export function parseRouteId(value: string | undefined): number | null {
   if (!value || !/^[1-9]\d*$/.test(value)) return null;
   const id = Number(value);
   return Number.isSafeInteger(id) ? id : null;
@@ -17,7 +17,7 @@ function parseProjectId(value: string | undefined): number | null {
 
 export function SiteListPage() {
   const { projectId: projectIdParam } = useParams();
-  const projectId = parseProjectId(projectIdParam);
+  const projectId = parseRouteId(projectIdParam);
   const { token } = useManagement();
   const [sites, setSites] = useState<SiteDetailsDTO[]>([]);
   const [loading, setLoading] = useState(true);
@@ -54,18 +54,18 @@ export function SiteListPage() {
         <div className="section-heading"><div><Title level={4}>All sites</Title><Text type="secondary">{!error && !loading ? `${sites.length} sites` : "Project sites"}</Text></div></div>
         {!error && <List loading={loading} locale={{ emptyText: "No sites found." }} dataSource={sites} renderItem={(site) => (
           <List.Item key={site.id} className="project-list-item">
-            <div className="project-row">
+            <Link to={String(site.id)} className="project-row">
               <span className="project-avatar"><EnvironmentOutlined /></span>
               <span className="project-copy"><strong>{site.name}</strong><small>{site.description || `Site #${site.id}`}</small></span>
               <Tag color="cyan">{site.siteStatus.replace(/_/g, " ")}</Tag>
-            </div>
+              <ArrowRightOutlined />
+            </Link>
           </List.Item>
         )} />}
       </Card>
     </div>
   );
 }
-
 type SiteFormValues = {
   name: string;
   description?: string;
@@ -87,7 +87,7 @@ const optionalText = (value?: string) => value?.trim() || null;
 
 export function SiteCreatePage() {
   const { projectId: projectIdParam } = useParams();
-  const projectId = parseProjectId(projectIdParam);
+  const projectId = parseRouteId(projectIdParam);
   const { token } = useManagement();
   const { accountState } = useAccount();
   const navigate = useNavigate();
@@ -173,17 +173,6 @@ export function SiteCreatePage() {
           <Button type="primary" htmlType="submit" loading={saving}>Create site</Button>
         </Form>
       </Card>
-    </div>
-  );
-}
-
-export function SiteDetailPage() {
-  const { projectId, siteId } = useParams();
-  return (
-    <div className="page-container">
-      <Link to={`/management/projects/${projectId}/sites`} className="back-link"><ArrowLeftOutlined /> All sites</Link>
-      <div className="page-heading"><div><div className="eyebrow">PROJECT / SITES / DETAILS</div><Title level={1}>Site details</Title><Paragraph>Site #{siteId} in project #{projectId}.</Paragraph></div></div>
-      <Card className="dashboard-card"><Alert type="info" showIcon message="Site details are not available yet" description="The site details screen is not connected yet." /></Card>
     </div>
   );
 }
