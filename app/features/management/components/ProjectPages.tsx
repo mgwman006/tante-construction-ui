@@ -1,7 +1,8 @@
-import { Alert, Button, Card, Form, Input, List, Spin, Tag, Typography, notification } from "antd";
+import { Alert, Button, Card, Form, Input, List, Popconfirm, Space, Spin, Tag, Typography, notification } from "antd";
 import { ArrowLeftOutlined, ArrowRightOutlined, ProjectOutlined } from "@ant-design/icons";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useState } from "react";
+import { ApiError } from "../../../models/error";
 import { projectApi } from "../api/projectApi";
 import { ProjectCreateDTO } from "../models/project";
 import { useManagement, useProjects } from "./useProjects";
@@ -90,14 +91,39 @@ export function ProjectCreatePage() {
 export function ProjectDetailPage() {
   const { projectId } = useParams();
   const { projects, loading, error, reload } = useProjects();
+  const { token } = useManagement();
+  const [completing, setCompleting] = useState(false);
+  const [notificationApi, contextHolder] = notification.useNotification();
   const project = projects.find((item) => String(item.id) === projectId);
+
+  const completeProject = async () => {
+    if (!project || completing) return;
+    setCompleting(true);
+    try {
+      await projectApi.completeProject(project.id, token);
+      reload();
+    } catch (err) {
+      console.error("Failed to complete project", err);
+      notificationApi.error({ message: "Failed to complete project", description: err instanceof ApiError && typeof err.details === "string" ? err.details : err instanceof Error ? err.message : "Unable to complete project." });
+    } finally {
+      setCompleting(false);
+    }
+  };
 
   return (
     <div className="page-container">
+      {contextHolder}
       <Link to="/management/projects" className="back-link"><ArrowLeftOutlined /> All projects</Link>
       {loading ? <Spin /> : error ? <Alert type="error" showIcon message="Unable to load project" description={error} action={<Button onClick={reload}>Retry</Button>} /> : !project ? <Alert type="warning" showIcon message="Project not found" /> : (
         <>
-          <PageTitle eyebrow="MANAGEMENT / PROJECTS / DETAILS" title={project.name} description={project.description || "Construction project overview."} action={<Link className="primary-link" to="sites">View sites <ArrowRightOutlined /></Link>} />
+          <PageTitle eyebrow="MANAGEMENT / PROJECTS / DETAILS" title={project.name} description={project.description || "Construction project overview."} action={
+            <Space wrap>
+              {String(project.status) !== "COMPLETED" && <Popconfirm title="Complete this project?" description="The actual end date will be today in UTC." onConfirm={completeProject} okText="Complete">
+                <Button loading={completing}>Complete project</Button>
+              </Popconfirm>}
+              <Link className="primary-link" to="sites">View sites <ArrowRightOutlined /></Link>
+            </Space>
+          } />
           <Card className="dashboard-card">
             <div className="section-heading"><div><Title level={4}>Project details</Title><Text type="secondary">Overview and key dates</Text></div><Tag color="cyan">{String(project.status).replace(/_/g, " ")}</Tag></div>
             <div className="detail-grid">
@@ -105,6 +131,7 @@ export function ProjectDetailPage() {
               <div><small>ORGANIZATION ID</small><strong>{project.organizationId}</strong></div>
               <div><small>START DATE</small><strong>{project.startDate ? String(project.startDate).slice(0, 10) : "—"}</strong></div>
               <div><small>EXPECTED END DATE</small><strong>{project.expectedEndDate ? String(project.expectedEndDate).slice(0, 10) : "—"}</strong></div>
+              <div><small>ACTUAL END DATE</small><strong>{project.actualEndDate ? String(project.actualEndDate).slice(0, 10) : "—"}</strong></div>
             </div>
           </Card>
         </>

@@ -37,6 +37,22 @@ Your application will be available at `http://localhost:4181`.
 Set `VITE_USER_MANAGER_APP_URL` to the user manager UI's base URL to enable the
 organization creation link. The local value is `http://localhost:4177`.
 
+### Site planning
+
+Open a project site to add tasks and their activities. Both require start and
+expected end dates, and activities must stay within their task's expected
+timeline. Completing a project, task, or activity records its actual end date
+in UTC. Complete all activities before completing their task; completed tasks
+cannot accept new activities.
+
+Existing task and activity `end_date` columns are retained as expected end
+dates, preserving saved plans. The backend adds nullable `actual_end_date`
+columns when schema updates are enabled.
+
+The project manager backend must include the site planning API and the
+`site_tasks` and `task_activities` tables. Hibernate creates these tables on
+startup when schema updates are enabled.
+
 ## Building for Production
 
 Create a production build:

@@ -89,6 +89,18 @@ apiClient.interceptors.response.use(
 
 
 export const projectApi = {
+  completeProject: async (projectId: number, token: string) => {
+    if (!apiUrl) {
+      throw new Error("VITE_PROJECT_MANAGER_API_URL is not configured.");
+    }
+    const res = await apiClient.post<ApiResponse<ProjectDetailsDTO>>(
+      `/projects/${projectId}/complete`,
+      undefined,
+      { headers: { Authorization: `Bearer ${token}` } }
+    );
+    return handleResponse(res.data);
+  },
+
   createProject: async (requestBody: ProjectCreateDTO, token: string) => {
     const res = await apiClient.post<ApiResponse<ProjectDetailsDTO>>(
       `/projects`,
